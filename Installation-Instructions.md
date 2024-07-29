@@ -154,7 +154,7 @@ A solution is to use something like https://nip.io by appending `.nip.io` to the
 
 This allows you to access Streetview GUI Web page from any other machine on your network instead of the computer where it is installed. Just make sure you also update `config.json` with the new `redirect_uris`.
 
-You will also need to browse to the same URL, e.g. `http://192.168.199.107.nip.io:5000`
+You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000`
 
 
 # Setting Up config.json
