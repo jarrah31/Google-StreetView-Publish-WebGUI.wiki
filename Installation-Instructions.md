@@ -1,18 +1,23 @@
 # Installation Instructions
 The comprehensive installation steps for the Google StreetView Publish WebGUI are required because this is a self-hosted setup. Due to the requirement to authenticate a Google user via OAuth you can only set up the web server locally and access it from the same machine via a localhost IP (127.0.0.1). It should be possible to host this on the internet with your own domain name, but that is outside the scope of this guide. 
 It covers configuring your local environment with Python and Git, cloning the project repository, and setting up a virtual environment to manage dependencies. Additionally, you need to create a Google Cloud Developer Project to access the required APIs for publishing photospheres. This involves creating API keys and OAuth 2.0 credentials, ensuring secure and authenticated interactions with Google StreetView services. The detailed steps ensure your system is correctly configured to run the web app locally.
-## macOS
-### Install Python and Git
+## Linux / MacOS
+### Install Python and Git on Linux
+These instructions assume you are using a Debian-based OS such as Ubuntu.
+1. Update the package repository using: `sudo apt update`
+2. Install git and python3: `sudo apt install git python3`
+3. Verify python version: `python3 --version`
+
+### Install Python and Git on MacOS
 Before you start, you should have [Homebrew](https://brew.sh/) installed on your macOS. If it's not installed, open a terminal window and paste the following command:
 
 `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
 
-1. **Open Terminal:** You can open a Terminal window from Applications > Utilities > Terminal.
-2. **Update Homebrew:** Before you install anything with Homebrew, you should always update it to get the latest packages. You can do this with the command: `brew update`
-3. **Install Python:** After updating Homebrew, you can install Python with the command: `brew install python`
-4. **Verify Installation:** To check that Python was installed correctly, you can use the command: `python3 --version`
-5. **Install Git:** You can install Git with the command: `brew install git`
-6. **Verify Installation:** To check that Git was installed correctly, you can use the command: `git --version`
+1. Open a Terminal window from Applications > Utilities > Terminal.
+2. Before you install anything with Homebrew, you should always update it to get the latest packages. You can do this with the command: `brew update`
+3. After updating Homebrew, install Python with the command: `brew install python`
+4. To check that Python was installed correctly, you can use the command: `python3 --version`
+5. Install Git with the command: `brew install git`
 Remember to periodically update Homebrew and the packages installed through it with the command: `brew update && brew upgrade`
 
 
