@@ -103,7 +103,11 @@ Remember to always activate the virtual environment whenever you're running this
 
 1. In your project dashboard, hover over "APIs and Services" in the left-hand menu bar and click on "Enabled APIs and Services". If you can't see the menu bar, press the hamburger icon top-left (three horizontal lines) which is named the Navigation Menu.
 
+![Capto_Capture 2024-08-02_05-39-55_PM](https://github.com/user-attachments/assets/9f4ce868-e758-440a-8c35-efdeecedcd2c)
+
 2. Click the blue "+ ENABLE APIS AND SERVICES" link from the bar along the top.
+
+![Capto_Capture 2024-08-02_05-43-34_PM](https://github.com/user-attachments/assets/f07ed8d8-316f-4cfa-8e70-538a98ee1f66)
 
 3. Search for "Street View Publish API" and enable it.
 
@@ -117,11 +121,15 @@ Remember to always activate the virtual environment whenever you're running this
 
 
 ## Setting Up OAuth 2.0 Client IDs
-The "Authorized redirect URIs" set up below only works with the localhost IP (127.0.0.1) for development purposes. This is because we need to log on as the Google user that publishes the photospheres, and the only alternative is to provide your own domain name instead and host it on the internet somewhere which is outside the scope of the guide.
+By default the "Authorized redirect URIs" set up below only works with the localhost IP (127.0.0.1) for development purposes. However there is a workaround to allow private IPs instead - please see the "Redirect URIs" section below.
 
 1. Navigate to the Credentials page by clicking the Navigation (hamburger) menu -> APIs and Services -> Enabled APIs and Services -> Crendentials
 
+![Capto_Capture 2024-08-02_05-49-05_PM](https://github.com/user-attachments/assets/17ec76eb-8d31-48c3-89f1-8c2957a6461f)
+
 2. Click on "+ CREATE CREDENTIALS" from the top bar and select "OAuth client ID".
+
+![Capto_Capture 2024-08-02_05-50-03_PM](https://github.com/user-attachments/assets/fee3a702-4075-4750-8fd3-2ffbef7ff2db)
 
 2. To create OAuth client ID, you need to configure the OAuth consent screen. Click on "CONFIGURE CONSENT SCREEN".
 
@@ -141,6 +149,10 @@ The "Authorized redirect URIs" set up below only works with the localhost IP (12
 
 9. Within "Authorized redirect URIs" click "+ADD URI" and paste in "http://127.0.0.1:5000/oauth2callback" (without the quotes)
 
+Extra ports and private IPs via nip.io can also be added, e.g.
+
+![Capto_Capture 2024-08-02_05-53-51_PM](https://github.com/user-attachments/assets/bb404dc1-8451-465b-9480-1e3be514ab90)
+
 10. Click "Create"
 
 11. Your client ID and client secret will be created and shown to you. Note these down as you will need them for the project. Once done, press Ok.
@@ -148,7 +160,7 @@ The "Authorized redirect URIs" set up below only works with the localhost IP (12
 
 Now your Google Cloud Developer Project is set up with an API Key and OAuth 2.0 Client IDs, and you have a billing account for API usage.
 
-### Redirect URIs
+## Redirect URIs
 The problem with redirect URIs when hosting your own internal web server is that you can only specify either a fully qualified domain name or a localhost entry, such as 127.0.0.1. If you tried to use a normal private IP, you would see the following error:
 
 <img width="475" alt="image" src="https://github.com/user-attachments/assets/6935130d-b631-4acd-8b79-27c1d44e069d">
