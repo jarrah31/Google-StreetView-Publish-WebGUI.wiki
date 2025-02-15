@@ -192,6 +192,7 @@ You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:
     ```
     GOOGLE_CLIENT_ID=
     GOOGLE_CLIENT_SECRET=
+    GOOGLE_MAPS_API_KEY=
     ```
  
 # Running the StreetView Web App
