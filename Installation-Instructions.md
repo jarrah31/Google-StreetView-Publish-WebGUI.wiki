@@ -174,41 +174,24 @@ This allows you to access Streetview GUI Web page from any other machine on your
 You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000`
 
 
-# Setting Up config.json
+# Create a .env file for Google Client Secret and ID
 
-(for Windows, activate venv as described in the Windows instructions, and use notepad to edit the json files) 
+(for Windows, activate venv as described in the Windows instructions, and use notepad to edit the file) 
 1. **Navigate to Your Project Directory**: `cd Google-StreetView-Publish-WebGUI`
-2. **Create a new file called "config.json":** (same place where app.py is located)
+2. **Create a new file called ".env":** (same place where app.py is located)
    
-   macOS/Linux: `nano config.json`
+   macOS/Linux: `nano .env`
   
    Windows: Create a new text file using notepad.
    
    **Caution on Windows**
-   If you create a text file on Windows via File Explorer, it may actually be called `config.json.txt` even if it displays `config.json`. 
+   If you create a text file on Windows via File Explorer, it may actually be called `.env.txt` even if it displays `.env`. 
    To check, find the option to show filename extensions, and correct if necessary.
     
-3. Paste in the json below and replace the following text within the quotes (keeping the quotes)
+3. Paste in the text below and include your Google keys generated earlier.
     ```
-    REPLACE_THIS_WITH_RANDOM_LETTERS
-    YOUR_OAUTH_CLIENT ID
-    YOUR_OAUTH_CLIENT_SECRET
-    YOUR_API_KEY
-    ```
-    config.json
-    ```bash
-    {
-        "SECRET_KEY": "REPLACE_THIS_WITH_RANDOM_LETTERS",
-        "PORT": 5000,
-        "web": {
-          "client_id": "YOUR_OAUTH_CLIENT ID",
-          "client_secret": "YOUR_OAUTH_CLIENT_SECRET",
-          "api_key": "YOUR_API_KEY",
-          "redirect_uris": "http://127.0.0.1:{port}/oauth2callback",
-          "auth_uri": "https://accounts.google.com/o/oauth2/auth",
-          "token_uri": "https://accounts.google.com/o/oauth2/token"
-        }
-    }
+    GOOGLE_CLIENT_ID=
+    GOOGLE_CLIENT_SECRET=
     ```
  
 # Running the StreetView Web App
