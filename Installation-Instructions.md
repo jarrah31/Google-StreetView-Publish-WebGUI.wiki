@@ -178,17 +178,17 @@ You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:
 
 (for Windows, activate venv as described in the Windows instructions, and use notepad to edit the file) 
 1. **Navigate to Your Project Directory**: `cd Google-StreetView-Publish-WebGUI`
-2. **Create a new file called ".env":** (same place where app.py is located)
+2. **Rename ".env.example" to ".env" and start editing it:** (same place where app.py is located)
    
-   macOS/Linux: `nano .env`
+   macOS/Linux: `mv .env.example .env && nano .env`
   
-   Windows: Create a new text file using notepad.
+   Windows: Use File Explorer to rename the file and open it in Notepad.
    
    **Caution on Windows**
    If you create a text file on Windows via File Explorer, it may actually be called `.env.txt` even if it displays `.env`. 
    To check, find the option to show filename extensions, and correct if necessary.
     
-3. Paste in the text below and include your Google keys generated earlier.
+3. Include your Google keys generated earlier and API key in the following variables where applicable. PORT and REDIRECT_URI can be left with default values.
     ```
     GOOGLE_CLIENT_ID=
     GOOGLE_CLIENT_SECRET=
