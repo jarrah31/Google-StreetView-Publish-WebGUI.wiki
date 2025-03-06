@@ -169,9 +169,11 @@ A solution is to use something like https://nip.io by appending `.nip.io` to the
 
 <img width="476" alt="image" src="https://github.com/user-attachments/assets/49dc96f8-836f-4e77-b652-3b07be456bcd">
 
-This allows you to access Streetview GUI Web page from any other machine on your network instead of the computer where it is installed. Just make sure you also update `REDIRECT_URI` in your `.env` file with the same redirect_uris specified above.
+This allows you to access Streetview GUI Web page from any other machine on your network instead of the computer where it is installed.
 
-You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000`
+**Make sure you also update `REDIRECT_URI` in your `.env` file with the same redirect_uris specified above.**
+
+You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000` when accessing the application in your browser.
 
 
 # Create a .env file for Google Client Secret and ID
