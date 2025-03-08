@@ -1,6 +1,4 @@
 # Installation Instructions
-The comprehensive installation steps for the Google StreetView Publish WebGUI are required because this is a self-hosted setup. Due to the requirement to authenticate a Google user via OAuth you can only set up the web server locally and access it from the same machine via a localhost IP (127.0.0.1). It should be possible to host this on the internet with your own domain name, but that is outside the scope of this guide. 
-It covers configuring your local environment with Python and Git, cloning the project repository, and setting up a virtual environment to manage dependencies. Additionally, you need to create a Google Cloud Developer Project to access the required APIs for publishing photospheres. This involves creating API keys and OAuth 2.0 credentials, ensuring secure and authenticated interactions with Google StreetView services. The detailed steps ensure your system is correctly configured to run the web app locally.
 
 ## Docker
 ### Prerequisites
@@ -21,14 +19,13 @@ It covers configuring your local environment with Python and Git, cloning the pr
         image: jarrah31/streetview-publish-webgui:latest 
         restart: unless-stopped
         ports:
-          - "${PORT}:5001"  # Expose to all network interfaces
+          - "${PORT}:5001". # The left-hand port number must match what is specified in REDIRECT_URI
         volumes:
           - ~/docker/streetview:/app/userdata
         environment:
           - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
           - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
           - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
-          - PORT=${PORT} # Container's internal port number
           - REDIRECT_URI=${REDIRECT_URI}
           - PUID=${PUID}
           - PGID=${PGID}
@@ -43,18 +40,19 @@ It covers configuring your local environment with Python and Git, cloning the pr
    GOOGLE_CLIENT_ID=your_google_oauth_client_id_here
    GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret_here
    GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
-   PORT=5001 # This is the container's internal port number
    PUID=1000 # Adjust these to match your local user UID/GID numbers
    PGID=1000
+
    # OAuth Redirect URI (must match the one in your Google Cloud Console)
+   # This is the IP address of your Docker's host system
    REDIRECT_URI=http://192.168.1.30.nip.io:5001/oauth2callback
    ```
 
-   **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. For an explanation on using `nip.io` see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below.
+   **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. For an explanation on using `nip.io` see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below. The IP address is your Docker's host IP.
 
 3. **Start the Container**
 
-   Adjust the docker-compose.yml path specified below to match your own path.
+   Adjust the `docker-compose.yml` path specified below to match your own path.
 
    ```bash
    docker compose -f ~/docker/docker-compose.yml up -d --remove-orphans
@@ -82,6 +80,103 @@ It covers configuring your local environment with Python and Git, cloning the pr
 
    `http://192.168.1.30.nip.io:5001`
 
+
+# Setting Up a Google Cloud Developer Project
+
+1. Visit the [Google Cloud Console](https://console.cloud.google.com).
+
+2. Click on "Create or select a project" below Welcome, then click on "New Project".
+
+3. In the New Project window, enter a project name (like "StreetView") and optionally select a location for the project. Click "Create".
+
+4. After the project is created, click "SELECT PROJECT".
+
+## Enabling APIs and Setting Up API Key
+
+1. In your project dashboard, hover over "APIs and Services" in the left-hand menu bar and click on "Enabled APIs and Services". If you can't see the menu bar, press the hamburger icon top-left (three horizontal lines) which is named the Navigation Menu.
+
+![Capto_Capture 2024-08-02_05-39-55_PM](https://github.com/user-attachments/assets/9f4ce868-e758-440a-8c35-efdeecedcd2c)
+
+2. Click the blue "+ ENABLE APIS AND SERVICES" link from the bar along the top.
+
+![Capto_Capture 2024-08-02_05-43-34_PM](https://github.com/user-attachments/assets/f07ed8d8-316f-4cfa-8e70-538a98ee1f66)
+
+3. Search for "Street View Publish API" and enable it.
+
+4. Go back to the API library and enable "Places API" (not the "new" one though), and "Maps JavaScript API".
+
+5. At this point you may need to go through a 2-step process to verify your account with a credit card and address details. It says that you won't be charged until you manually upgrade to a paid account. Once done, click "Start my free trial".
+
+6. After filling in a short survey, you will be given your API key. Copy this somewhere safe (it will be used in .env file described later).
+
+7. Untick the "Enable all Google Maps APIs for this project", and leave the "Create budget alerts" option enabled. Next click "Go to Google Maps Platform"
+
+
+## Setting Up OAuth 2.0 Client IDs
+By default the "Authorized redirect URIs" set up below only works with the localhost IP (127.0.0.1) for development purposes. However there is a workaround to allow private IPs instead - please see the "Redirect URIs" section below.
+
+1. Navigate to the Credentials page by clicking the Navigation (hamburger) menu -> APIs and Services -> Enabled APIs and Services -> Crendentials
+
+![Capto_Capture 2024-08-02_05-49-05_PM](https://github.com/user-attachments/assets/17ec76eb-8d31-48c3-89f1-8c2957a6461f)
+
+2. Click on "+ CREATE CREDENTIALS" from the top bar and select "OAuth client ID".
+
+![Capto_Capture 2024-08-02_05-50-03_PM](https://github.com/user-attachments/assets/fee3a702-4075-4750-8fd3-2ffbef7ff2db)
+
+2. To create OAuth client ID, you need to configure the OAuth consent screen. Click on "CONFIGURE CONSENT SCREEN".
+
+3. On the Consent screen, select "External" and click "Create".
+
+4. Fill out the necessary details like App name (e.g. StreetViewApp), User support email (your gmail account), Developer contact information (just the mandatory fields). Click "Save and Continue".
+
+5. In the (2)Scopes section, click on "Save and Continue".
+
+7. In the (3)Test Users section, if you use another Google account for publishing 360 photos, enter that account's email address by pressing "+ Add Users". Click "Save and Continue" when done.
+
+6. On the Summary page, click "Back to Dashboard".
+
+7. Go back to "Credentials", click on "+ CREATE CREDENTIALS", select "OAuth client ID".
+
+8. Select "Web application" as the Application type and give it a name such as "StreetViewOAuth"
+
+9. Within "Authorized redirect URIs" click "+ADD URI" and paste in "http://127.0.0.1:5000/oauth2callback" (without the quotes). **Please note**, for Docker installations, use `nip.io` as described below.
+
+Extra ports and private IPs via nip.io can also be added, e.g.
+
+![Capto_Capture 2024-08-02_05-53-51_PM](https://github.com/user-attachments/assets/bb404dc1-8451-465b-9480-1e3be514ab90)
+
+10. Click "Create"
+
+11. Your client ID and client secret will be created and shown to you. Note these down as you will need them for the project. Once done, press Ok.
+
+
+Now your Google Cloud Developer Project is set up with an API Key and OAuth 2.0 Client IDs, and you have a billing account for API usage.
+
+## Redirect URIs
+The problem with redirect URIs when hosting your own internal web server is that you can only specify either a fully qualified domain name or a localhost entry, such as 127.0.0.1. If you tried to use a normal private IP, you would see the following error:
+
+<img width="475" alt="image" src="https://github.com/user-attachments/assets/6935130d-b631-4acd-8b79-27c1d44e069d">
+
+A solution is to use something like https://nip.io by appending `.nip.io` to the end of your private IP, e.g.
+
+<img width="476" alt="image" src="https://github.com/user-attachments/assets/49dc96f8-836f-4e77-b652-3b07be456bcd">
+
+This allows you to access Streetview GUI Web page from any other machine on your network instead of the computer where it is installed.
+
+**Make sure you also update `REDIRECT_URI` in your `.env` file with the same redirect_uris specified above.**
+
+You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000` when accessing the application in your browser.
+
+
+
+# Locally Hosted Instructions
+
+**Docker is the preferred installation method**
+
+These local install instructions have been retained for reference.
+
+The comprehensive installation steps for the Google StreetView Publish WebGUI are required because this is a self-hosted setup. Due to the requirement to authenticate a Google user via OAuth you can only set up the web server locally and access it from the same machine via a localhost IP (127.0.0.1). It should be possible to host this on the internet with your own domain name, but that is outside the scope of this guide. 
+It covers configuring your local environment with Python and Git, cloning the project repository, and setting up a virtual environment to manage dependencies. Additionally, you need to create a Google Cloud Developer Project to access the required APIs for publishing photospheres. This involves creating API keys and OAuth 2.0 credentials, ensuring secure and authenticated interactions with Google StreetView services. The detailed steps ensure your system is correctly configured to run the web app locally.
 
 ## Linux / MacOS
 Docker is the preferred way to use this project, but if you would like to install locally without Docker, follow these instructions (same goes for Windows)
@@ -172,94 +267,8 @@ Remember to always activate the virtual environment whenever you're running this
 
 
 
-# Setting Up a Google Cloud Developer Project
 
-1. Visit the [Google Cloud Console](https://console.cloud.google.com).
-
-2. Click on "Create or select a project" below Welcome, then click on "New Project".
-
-3. In the New Project window, enter a project name (like "StreetView") and optionally select a location for the project. Click "Create".
-
-4. After the project is created, click "SELECT PROJECT".
-
-## Enabling APIs and Setting Up API Key
-
-1. In your project dashboard, hover over "APIs and Services" in the left-hand menu bar and click on "Enabled APIs and Services". If you can't see the menu bar, press the hamburger icon top-left (three horizontal lines) which is named the Navigation Menu.
-
-![Capto_Capture 2024-08-02_05-39-55_PM](https://github.com/user-attachments/assets/9f4ce868-e758-440a-8c35-efdeecedcd2c)
-
-2. Click the blue "+ ENABLE APIS AND SERVICES" link from the bar along the top.
-
-![Capto_Capture 2024-08-02_05-43-34_PM](https://github.com/user-attachments/assets/f07ed8d8-316f-4cfa-8e70-538a98ee1f66)
-
-3. Search for "Street View Publish API" and enable it.
-
-4. Go back to the API library and enable "Places API" (not the "new" one though), and "Maps JavaScript API".
-
-5. At this point you may need to go through a 2-step process to verify your account with a credit card and address details. It says that you won't be charged until you manually upgrade to a paid account. Once done, click "Start my free trial".
-
-6. After filling in a short survey, you will be given your API key. Copy this somewhere safe (it will be used in .env file described later).
-
-7. Untick the "Enable all Google Maps APIs for this project", and leave the "Create budget alerts" option enabled. Next click "Go to Google Maps Platform"
-
-
-## Setting Up OAuth 2.0 Client IDs
-By default the "Authorized redirect URIs" set up below only works with the localhost IP (127.0.0.1) for development purposes. However there is a workaround to allow private IPs instead - please see the "Redirect URIs" section below.
-
-1. Navigate to the Credentials page by clicking the Navigation (hamburger) menu -> APIs and Services -> Enabled APIs and Services -> Crendentials
-
-![Capto_Capture 2024-08-02_05-49-05_PM](https://github.com/user-attachments/assets/17ec76eb-8d31-48c3-89f1-8c2957a6461f)
-
-2. Click on "+ CREATE CREDENTIALS" from the top bar and select "OAuth client ID".
-
-![Capto_Capture 2024-08-02_05-50-03_PM](https://github.com/user-attachments/assets/fee3a702-4075-4750-8fd3-2ffbef7ff2db)
-
-2. To create OAuth client ID, you need to configure the OAuth consent screen. Click on "CONFIGURE CONSENT SCREEN".
-
-3. On the Consent screen, select "External" and click "Create".
-
-4. Fill out the necessary details like App name (e.g. StreetViewApp), User support email (your gmail account), Developer contact information (just the mandatory fields). Click "Save and Continue".
-
-5. In the (2)Scopes section, click on "Save and Continue".
-
-7. In the (3)Test Users section, if you use another Google account for publishing 360 photos, enter that account's email address by pressing "+ Add Users". Click "Save and Continue" when done.
-
-6. On the Summary page, click "Back to Dashboard".
-
-7. Go back to "Credentials", click on "+ CREATE CREDENTIALS", select "OAuth client ID".
-
-8. Select "Web application" as the Application type and give it a name such as "StreetViewOAuth"
-
-9. Within "Authorized redirect URIs" click "+ADD URI" and paste in "http://127.0.0.1:5000/oauth2callback" (without the quotes)
-
-Extra ports and private IPs via nip.io can also be added, e.g.
-
-![Capto_Capture 2024-08-02_05-53-51_PM](https://github.com/user-attachments/assets/bb404dc1-8451-465b-9480-1e3be514ab90)
-
-10. Click "Create"
-
-11. Your client ID and client secret will be created and shown to you. Note these down as you will need them for the project. Once done, press Ok.
-
-
-Now your Google Cloud Developer Project is set up with an API Key and OAuth 2.0 Client IDs, and you have a billing account for API usage.
-
-## Redirect URIs
-The problem with redirect URIs when hosting your own internal web server is that you can only specify either a fully qualified domain name or a localhost entry, such as 127.0.0.1. If you tried to use a normal private IP, you would see the following error:
-
-<img width="475" alt="image" src="https://github.com/user-attachments/assets/6935130d-b631-4acd-8b79-27c1d44e069d">
-
-A solution is to use something like https://nip.io by appending `.nip.io` to the end of your private IP, e.g.
-
-<img width="476" alt="image" src="https://github.com/user-attachments/assets/49dc96f8-836f-4e77-b652-3b07be456bcd">
-
-This allows you to access Streetview GUI Web page from any other machine on your network instead of the computer where it is installed.
-
-**Make sure you also update `REDIRECT_URI` in your `.env` file with the same redirect_uris specified above.**
-
-You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:5000` when accessing the application in your browser.
-
-
-# Create a .env file for Google Client Secret and ID
+## Create a .env file for Google Client Secret and ID
 
 (for Windows, activate venv as described in the Windows instructions, and use notepad to edit the file) 
 1. **Navigate to Your Project Directory**: `cd Google-StreetView-Publish-WebGUI`
@@ -280,7 +289,7 @@ You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:
     GOOGLE_MAPS_API_KEY=
     ```
  
-# Running the StreetView Web App
+## Running the StreetView Web App
 1. **Navigate to Your Project Directory**: `cd Google-StreetView-Publish-WebGUI`
 2. **Start venv**:
 
@@ -312,7 +321,7 @@ You will also need to browse to the same URL, e.g. `http://192.168.1.107.nip.io:
 
 10. You should now be authenticated!
 
-# Updating to the latest version 
+## Updating to the latest version 
 1. **Navigate to Your Project Directory**: `cd Google-StreetView-Publish-WebGUI`
 2. **Fetch the latest changes from the remote repository**: `git fetch`
 3. **Pull the latest changes from the remote repository**: `git pull`
