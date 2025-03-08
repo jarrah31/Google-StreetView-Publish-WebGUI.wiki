@@ -1,7 +1,90 @@
 # Installation Instructions
 The comprehensive installation steps for the Google StreetView Publish WebGUI are required because this is a self-hosted setup. Due to the requirement to authenticate a Google user via OAuth you can only set up the web server locally and access it from the same machine via a localhost IP (127.0.0.1). It should be possible to host this on the internet with your own domain name, but that is outside the scope of this guide. 
 It covers configuring your local environment with Python and Git, cloning the project repository, and setting up a virtual environment to manage dependencies. Additionally, you need to create a Google Cloud Developer Project to access the required APIs for publishing photospheres. This involves creating API keys and OAuth 2.0 credentials, ensuring secure and authenticated interactions with Google StreetView services. The detailed steps ensure your system is correctly configured to run the web app locally.
+
+## Docker
+### Prerequisites
+
+- Docker and Docker Compose installed on your system
+- Google API credentials (Client ID, Client Secret, and API Key - See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
+
+### Setup Instructions
+
+1. **Create a docker-compose file**
+
+   Either create a new `docker-compose.yml` file or add the following to your existing one.
+
+    ```yaml
+    services:
+      streetview-app:
+        container_name: streetview-app
+        image: jarrah31/streetview-publish-webgui:latest 
+        restart: unless-stopped
+        ports:
+          - "${PORT}:5001"  # Expose to all network interfaces
+        volumes:
+          - ~/docker/streetview:/app/userdata
+        environment:
+          - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+          - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+          - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+          - PORT=${PORT} # Container's internal port number
+          - REDIRECT_URI=${REDIRECT_URI}
+          - PUID=${PUID}
+          - PGID=${PGID}
+    ```
+
+2. **Create Environment Variables File**
+
+   Edit or create an `.env` file within the same folder as your docker-compose file and add your Google API credentials and the OAuth redirect URI.
+
+   ```bash
+   # Google API Credentials
+   GOOGLE_CLIENT_ID=your_google_oauth_client_id_here
+   GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret_here
+   GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
+   PORT=5001 # This is the container's internal port number
+   PUID=1000 # Adjust these to match your local user UID/GID numbers
+   PGID=1000
+   # OAuth Redirect URI (must match the one in your Google Cloud Console)
+   REDIRECT_URI=http://192.168.1.30.nip.io:5001/oauth2callback
+   ```
+
+   **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. For an explanation on using `nip.io` see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below.
+
+3. **Start the Container**
+
+   Adjust the docker-compose.yml path specified below to match your own path.
+
+   ```bash
+   docker compose -f ~/docker/docker-compose.yml up -d --remove-orphans
+   ```
+
+4. **Check Container Status**
+
+   ```bash
+   docker compose ps
+   ```
+
+   Verify that the container is running and healthy.
+
+5. **View Logs**
+
+   Use this command to view the application logs if required.
+
+   ```bash
+   docker compose logs -f streetview-app
+   ```
+
+6. **Browse to the application**
+
+   Once the container is running, you can access the application using the nip.io URL specified in REDIRECT URIs:
+
+   `http://192.168.1.30.nip.io:5001`
+
+
 ## Linux / MacOS
+Docker is the preferred way to use this project, but if you would like to install locally without Docker, follow these instructions (same goes for Windows)
 ### Install Python and Git on Linux
 These instructions assume you are using a Debian-based OS such as Ubuntu.
 1. Update the package repository using: `sudo apt update`
