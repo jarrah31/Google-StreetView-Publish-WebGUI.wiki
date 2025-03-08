@@ -81,6 +81,8 @@
 
 # Setting Up a Google Cloud Developer Project
 
+Ideally you should use the Google account associated with your Streetview images, but if you have two Google accounts, one for the project and one for Streetview images, then ensure you specify the Streetview account in step 4 within [Setting Up OAuth 2.0 Client IDs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-oauth-20-client-ids)
+
 1. Visit the [Google Cloud Console](https://console.cloud.google.com).
 
 2. Click on "Create or select a project" below Welcome, then click on "New Project".
