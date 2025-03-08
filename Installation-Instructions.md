@@ -1,12 +1,10 @@
-# Installation Instructions
-
-## Docker
-### Prerequisites
+# Docker
+## Prerequisites
 
 - Docker and Docker Compose installed on your system
 - Google API credentials (Client ID, Client Secret, and API Key - See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
 
-### Setup Instructions
+## Setup Instructions
 
 1. **Create a docker-compose file**
 
