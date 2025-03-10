@@ -24,7 +24,6 @@
           - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
           - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
           - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
-          - PORT=5001
           - REDIRECT_URI=${REDIRECT_URI}
           - PUID=${PUID}
           - PGID=${PGID}
@@ -41,6 +40,7 @@
    GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
    PUID=1000 # Adjust these to match your local user UID/GID numbers
    PGID=1000
+   PORT=5001
 
    # OAuth Redirect URI (must match the one in your Google Cloud Console)
    # This is the IP address of your Docker's host system
