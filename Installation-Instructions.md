@@ -24,6 +24,7 @@
           - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
           - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
           - GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+          - PORT=5001
           - REDIRECT_URI=${REDIRECT_URI}
           - PUID=${PUID}
           - PGID=${PGID}
