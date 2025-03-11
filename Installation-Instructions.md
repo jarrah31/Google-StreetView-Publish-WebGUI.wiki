@@ -17,7 +17,7 @@
         image: jarrah31/streetview-publish-webgui:latest 
         restart: unless-stopped
         ports:
-          - "${PORT}:5001". # The left-hand port number must match what is specified in REDIRECT_URI
+          - "${PORT}:5001" # The left-hand port number must match what is specified in REDIRECT_URI
         volumes:
           - ~/docker/streetview:/app/userdata
         environment:
