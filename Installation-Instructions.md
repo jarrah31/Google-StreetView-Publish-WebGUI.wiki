@@ -31,7 +31,7 @@
 
 2. **Create Environment Variables File**
 
-   Edit or create an `.env` file within the same folder as your docker-compose file and add your Google API credentials and the OAuth redirect URI.
+   Edit or create an `.env` file within the same folder as your docker-compose file and add your Google API credentials and the OAuth redirect URI (See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
 
    ```bash
    # Google API Credentials
@@ -79,6 +79,20 @@
 
    `http://192.168.1.30.nip.io:5001`
 
+## Updating the container
+
+1. Run these commands to update to the latest container image:
+
+   ```
+   docker pull jarrah31/streetview-publish-webgui:latest
+   docker compose -f ~/docker/docker-compose.yml up -d --remove-orphans
+   ```
+
+2. You may need to run this command as well
+
+   ```
+   docker compose up -d --force-recreate streetview-app
+   ```
 
 # Setting Up a Google Cloud Developer Project
 
