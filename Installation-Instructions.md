@@ -27,7 +27,14 @@
           - REDIRECT_URI=${REDIRECT_URI}
           - PUID=${PUID}
           - PGID=${PGID}
+          # Optional — only needed for a Desktop client or an HTTPS reverse proxy
+          # (see "Setting Up OAuth 2.0 Client IDs" below). The defaults shown apply
+          # when the matching .env entries are absent, so these are safe to leave in.
+          - OAUTH_CLIENT_TYPE=${OAUTH_CLIENT_TYPE:-web}
+          - TRUST_PROXY=${TRUST_PROXY:-0}
     ```
+
+   > **How the `.env` file and `docker-compose.yml` are linked:** the `environment:` section only passes through the variables it explicitly lists, taking each value from the `.env` file in the same folder via `${VARIABLE}`. **If you ever add a new variable to `.env` (for example `OAUTH_CLIENT_TYPE`), you must also add a matching `- NAME=${NAME}` line here**, otherwise the container will never receive it.
 
 2. **Create Environment Variables File**
 
@@ -42,9 +49,19 @@
    PGID=1000
    PORT=5001
 
-   # OAuth Redirect URI (must match the one in your Google Cloud Console)
-   # This is the IP address of your Docker's host system
+   # OAuth Redirect URI — must EXACTLY match the value configured in your Google
+   # Cloud Console, and the left-hand PORT above must match its port. Use the form
+   # that matches your OAuth client type (see "Setting Up OAuth 2.0 Client IDs"):
+   #   Desktop client (local only):      http://127.0.0.1:5001/oauth2callback
+   #   Web client, LAN via nip.io:        http://192.168.1.30.nip.io:5001/oauth2callback
+   #   Web client, HTTPS reverse proxy:   https://streetview.example.com/oauth2callback
    REDIRECT_URI=http://192.168.1.30.nip.io:5001/oauth2callback
+
+   # Optional — only set these if "Setting Up OAuth 2.0 Client IDs" tells you to.
+   # If you add either one, also add a matching line to the docker-compose
+   # environment: section above (see the note under step 1).
+   #OAUTH_CLIENT_TYPE=installed   # use a Desktop OAuth client (default: web)
+   #TRUST_PROXY=1                 # set when behind an HTTPS reverse proxy (default: 0)
    ```
 
    **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. For an explanation on using `nip.io` see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below. The IP address is your Docker's host IP.
@@ -245,6 +262,8 @@ Because publishing status applies to the whole project, publishing once (Step 3)
 | `TRUST_PROXY` | `0` | Set to `1` only when running behind a trusted HTTPS reverse proxy |
 
 Both are optional — leaving them unset keeps the original behaviour (Web client, no proxy).
+
+> **Docker users:** these go in your `.env` file, but a variable in `.env` is only passed to the container if it is also listed in the `docker-compose.yml` `environment:` section. The compose example in [Setup Instructions](#setup-instructions) already includes `OAUTH_CLIENT_TYPE` and `TRUST_PROXY` with safe defaults, so you only need to add the value(s) to your `.env`.
 
 Now your Google Cloud Developer Project is set up with an API Key and OAuth 2.0 Client IDs, and you have a billing account for API usage.
 
