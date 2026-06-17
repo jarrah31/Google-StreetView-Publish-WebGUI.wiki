@@ -55,7 +55,7 @@
    #   Desktop client (local only):      http://127.0.0.1:5001/oauth2callback
    #   Web client, LAN via nip.io:        http://192.168.1.30.nip.io:5001/oauth2callback
    #   Web client, HTTPS reverse proxy:   https://streetview.example.com/oauth2callback
-   REDIRECT_URI=http://192.168.1.30.nip.io:5001/oauth2callback
+   REDIRECT_URI=http://127.0.0.1:5001/oauth2callback
 
    # Optional — only set these if "Setting Up OAuth 2.0 Client IDs" tells you to.
    # If you add either one, also add a matching line to the docker-compose
@@ -64,7 +64,7 @@
    #TRUST_PROXY=1                 # set when behind an HTTPS reverse proxy (default: 0)
    ```
 
-   **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. For an explanation on using `nip.io` see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below. The IP address is your Docker's host IP.
+   **Important**: The `REDIRECT_URI` must match the one configured in your Google Cloud Console. The localhost value above is for accessing the app on the same machine. If you need LAN access instead, use the `nip.io` form (with your Docker host's IP) — see [Redirect URIs](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#redirect-uris) in the instructions below.
 
 3. **Start the Container**
 
