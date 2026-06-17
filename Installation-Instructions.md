@@ -190,11 +190,9 @@ OAUTH_CLIENT_TYPE=installed
 This is the right choice if you host the app on a Docker server and want to reach it from **other devices on your network**.
 
 1. For **Application type**, select **Web application** and give it a name such as `StreetViewOAuth`.
-2. Within **Authorized redirect URIs** click **+ ADD URI** and paste in `http://127.0.0.1:5000/oauth2callback`. **Please note**, for Docker installations, use `nip.io` as described below.
+2. Within **Authorized redirect URIs** click **+ ADD URI** and paste in your required URI (see details below).
 
-Extra ports and private IPs via nip.io can also be added, e.g.
-
-![Capto_Capture 2024-08-02_05-53-51_PM](https://github.com/user-attachments/assets/bb404dc1-8451-465b-9480-1e3be514ab90)
+> **Note:** The Redirect URI you enter here must match the `REDIRECT_URI` in your docker compose's `environment:` variables section.
 
 3. Click **Create**. Note down the **Client ID** and **Client secret**.
 
@@ -208,12 +206,13 @@ Extra ports and private IPs via nip.io can also be added, e.g.
 2. Configure the app's environment:
 
 ```env
-GOOGLE_CLIENT_ID=your_web_client_id
-GOOGLE_CLIENT_SECRET=your_web_client_secret
-REDIRECT_URI=https://streetview.example.com/oauth2callback
-OAUTH_CLIENT_TYPE=web
-TRUST_PROXY=1
-OAUTHLIB_INSECURE_TRANSPORT=0
+environment:
+  - GOOGLE_CLIENT_ID=your_web_client_id
+  - GOOGLE_CLIENT_SECRET=your_web_client_secret
+  - REDIRECT_URI=https://streetview.example.com/oauth2callback
+  - OAUTH_CLIENT_TYPE=web
+  - TRUST_PROXY=1
+  - OAUTHLIB_INSECURE_TRANSPORT=0
 ```
 
 3. Ensure your reverse proxy forwards the `X-Forwarded-Proto` and `X-Forwarded-Host` headers (Caddy and Cloudflare Tunnel do this by default; for nginx add the corresponding `proxy_set_header` lines). `TRUST_PROXY=1` tells the app to trust these headers so the OAuth callback is recognised as the external HTTPS address.
