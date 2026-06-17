@@ -1,14 +1,35 @@
 # Docker
 ## Prerequisites
 
-- Docker and Docker Compose installed on your system
-- Google API credentials (Client ID, Client Secret, and API Key - See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
+This app runs as a **single Docker container**. There are two common ways to host it, and the only real difference between them is **how you reach the web page** — which in turn decides **which kind of Google OAuth client you use**:
+
+- **Docker Desktop on your own machine (Windows or macOS).** You open the app in a browser on the *same* machine, at `http://127.0.0.1:5001`. This is the simplest setup and lets you use a **Desktop** OAuth client, which avoids the weekly re-login. See [Setting Up OAuth 2.0 Client IDs](#setting-up-oauth-20-client-ids).
+- **A Docker host on your network (NAS, home server, or Linux box).** You want to open the app from *other* devices on your LAN, so you reach it by the host's address rather than `127.0.0.1`. That needs a **Web** OAuth client with a `nip.io` redirect — or an HTTPS reverse proxy if you also want access from outside your network.
+
+> ⚠️ **Do not expose this app directly to the internet** unless it sits behind an additional layer of authentication. The app is a single-user tool with no built-in user accounts or login wall of its own, so a public HTTPS endpoint would let anyone who finds the URL reach your Street View account. If you need remote access, we recommend putting it behind a zero-trust access layer such as [NetBird](https://netbird.io/), which authenticates you before any request reaches the app.
+
+The setup steps below are the **same for both**: you create one `docker-compose.yml` and one `.env`. Only three things change depending on which you pick — the `REDIRECT_URI`, the OAuth client type, and the URL you browse to — and those differences are called out inline.
+
+> **Does Docker Desktop need a different tool?** No. Docker Desktop includes Docker Compose, so `docker compose …` works exactly the same on Windows and macOS as on a Linux server. For a single long-running service Compose is the right choice everywhere — you *could* use a raw `docker run` command, but Compose keeps your settings in a re-usable file you can version and edit, so the rest of this guide uses Compose throughout.
+
+**You will need:**
+
+- **Docker** — [Docker Desktop](https://www.docker.com/products/docker-desktop/) on Windows/macOS, or Docker Engine on a Linux host. Docker Compose is included with both.
+- **Google API credentials** (Client ID, Client Secret, and API Key) — see [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project) below.
 
 ## Setup Instructions
 
+> **Which scenario are you setting up?** Both follow the same steps below.
+> - **Docker Desktop, same-machine access** → use the `127.0.0.1` `REDIRECT_URI` (the default in the `.env` example) and a **Desktop** OAuth client (`OAUTH_CLIENT_TYPE=installed`).
+> - **LAN Docker host, access from other devices** → use the `nip.io` `REDIRECT_URI` and a **Web** OAuth client (the default `OAUTH_CLIENT_TYPE=web`).
+>
+> The OAuth client is created in [Setting Up OAuth 2.0 Client IDs](#setting-up-oauth-20-client-ids); the redirect-URI forms are listed in step 2.
+
 1. **Create a docker-compose file**
 
-   Either create a new `docker-compose.yml` file or add the following to your existing one.
+   Pick a folder to hold the app's configuration and create the file there as `docker-compose.yml`. A dedicated folder is tidiest, for example `~/docker/streetview/` on macOS/Linux or `C:\Users\you\docker\streetview\` on Windows. **Your `.env` file (step 2) must live in this same folder**, because Docker Compose only auto-loads a `.env` from the directory you run the command in.
+
+   Either create a new `docker-compose.yml` file there, or add the following to your existing one.
 
     ```yaml
     services:
@@ -34,11 +55,26 @@
           - TRUST_PROXY=${TRUST_PROXY:-0}
     ```
 
+   > **Volume path (Windows note):** the `~/docker/streetview` path on the left of the `volumes:` line is where the app stores its data (database, OAuth login, uploads). `~` expands to your home folder on macOS and Linux. On **Docker Desktop for Windows** `~` is not reliably expanded — use an absolute path instead, e.g. `C:/Users/you/docker/streetview:/app/userdata`, or a named volume.
+
    > **How the `.env` file and `docker-compose.yml` are linked:** the `environment:` section only passes through the variables it explicitly lists, taking each value from the `.env` file in the same folder via `${VARIABLE}`. **If you ever add a new variable to `.env` (for example `OAUTH_CLIENT_TYPE`), you must also add a matching `- NAME=${NAME}` line here**, otherwise the container will never receive it.
 
 2. **Create Environment Variables File**
 
-   Edit or create an `.env` file within the same folder as your docker-compose file and add your Google API credentials and the OAuth redirect URI (See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
+   > **Is a `.env` file required?** Not strictly. Docker Compose automatically reads a `.env` file in the same folder to fill in the `${VARIABLE}` placeholders used in step 1 — it just keeps your credentials tidy and separate from the compose file. **For a simple local Docker Desktop setup you can skip the `.env` entirely** and put the literal values straight into the `environment:` section of `docker-compose.yml` instead. If you do, remember to also replace the `${PORT}` placeholder in the `ports:` line with a literal number (e.g. `"5001:5001"`), since that came from `.env` too:
+   >
+   > ```yaml
+   >     environment:
+   >       - GOOGLE_CLIENT_ID=your_google_oauth_client_id_here
+   >       - GOOGLE_CLIENT_SECRET=your_google_oauth_client_secret_here
+   >       - GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
+   >       - REDIRECT_URI=http://127.0.0.1:5001/oauth2callback
+   >       - OAUTH_CLIENT_TYPE=installed   # Desktop client for same-machine access
+   > ```
+   >
+   > With everything inline like this there is no `.env` file to create, so you can skip the rest of this step. (Note `PUID`/`PGID` are only needed on Linux hosts for file ownership — they can be omitted on Docker Desktop.)
+
+   Otherwise, edit or create an `.env` file within the same folder as your docker-compose file and add your Google API credentials and the OAuth redirect URI (See section below: [Setting up a Google Cloud Developer Project](https://github.com/jarrah31/Google-StreetView-Publish-WebGUI/wiki/Installation-Instructions/_edit#setting-up-a-google-cloud-developer-project))
 
    ```bash
    # Google API Credentials
@@ -68,11 +104,15 @@
 
 3. **Start the Container**
 
+   > **Before you start:** make sure you have completed [Setting Up a Google Cloud Developer Project](#setting-up-a-google-cloud-developer-project) below — the app needs your API key and OAuth Client ID/secret (and a matching `REDIRECT_URI`) to authenticate. Starting the container without those configured will leave you unable to log in.
+
    Adjust the `docker-compose.yml` path specified below to match your own path.
 
    ```bash
    docker compose -f ~/docker/docker-compose.yml up -d --remove-orphans
    ```
+
+   > **Docker Desktop users:** the first start has to be done with the command above — Docker Desktop has no button to "import and run" a `docker-compose.yml`, so it must be brought up from the command line once (you can use Docker Desktop's own built-in **Terminal** for this if you prefer not to open a separate one). After that first `up`, the stack appears in Docker Desktop's **Containers** tab grouped under its project name, where you can **Start / Stop / Restart / Delete** it with buttons — no CLI needed for everyday use. You only need the command line again when you change the compose file or `.env`, or when [updating the container](#updating-the-container).
 
 4. **Check Container Status**
 
@@ -92,9 +132,10 @@
 
 6. **Browse to the application**
 
-   Once the container is running, you can access the application using the nip.io URL specified in REDIRECT URIs:
+   Open the app at the address that matches your `REDIRECT_URI`:
 
-   `http://192.168.1.30.nip.io:5001`
+   - **Docker Desktop, same machine:** `http://127.0.0.1:5001`
+   - **LAN Docker host (from any device on your network):** the `nip.io` URL, e.g. `http://192.168.1.30.nip.io:5001`
 
 ## Updating the container
 
