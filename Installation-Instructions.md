@@ -128,42 +128,124 @@ Ideally you should use the Google account associated with your Streetview images
 
 
 ## Setting Up OAuth 2.0 Client IDs
-By default the "Authorized redirect URIs" set up below only works with the localhost IP (127.0.0.1) for development purposes. However there is a workaround to allow private IPs instead - please see the "Redirect URIs" section below.
 
-1. Navigate to the Credentials page by clicking the Navigation (hamburger) menu -> APIs and Services -> Enabled APIs and Services -> Crendentials
+Google offers two kinds of OAuth client, and which one you pick affects **how often you have to log in again**. While your Google project's publishing status is **"Testing"**, Google expires your login (refresh token) after **7 days** — so if you don't use the app for a week, you'll be sent back through the Google sign‑in. To get **long‑lived logins**, the project must be **published to production**, and that has different requirements for each client type:
+
+| | **Desktop app client** | **Web application client** |
+|---|---|---|
+| Best for | Running on the same machine / local Docker, accessed via `http://127.0.0.1` | Access from other devices on your LAN (`nip.io`) or over the internet via an HTTPS reverse proxy |
+| Redirect URI **in Google Console** | **No field — nothing to configure** (loopback `http://127.0.0.1` is allowed automatically) | Must be registered; **must be HTTPS** to publish to production |
+| Can publish to "In production" (long‑lived logins)? | ✅ Yes, over plain `http://localhost` — no HTTPS needed | ✅ Only if its redirect URI is HTTPS (i.e. behind a reverse proxy) |
+| LAN access via `nip.io` | ❌ Loopback (`127.0.0.1` / `localhost`) only | ✅ Supported |
+| App setting | `OAUTH_CLIENT_TYPE=installed` | `OAUTH_CLIENT_TYPE=web` (default) |
+
+**In short:** if you only use the app on the machine it runs on, a **Desktop client** is the simplest way to get logins that don't expire every week. If you need to reach it from other devices, use a **Web client** — and to avoid the 7‑day expiry you'll need to put it behind an HTTPS reverse proxy.
+
+Whichever you choose, first configure the consent screen (Step 1), then create your client (Step 2).
+
+### Step 1 — Configure the OAuth consent screen (required for both client types)
+
+Before you can create an OAuth client you must set up the consent screen, which Google now calls the **Google Auth Platform**.
+
+1. From the Navigation (hamburger) menu, go to **APIs & Services → OAuth consent screen**. If the project hasn't been configured yet, click **Get started**.
+2. **App Information:** enter an **App name** (e.g. `StreetViewApp`) and select your **User support email**. Click **Next**.
+3. **Audience:** select **External**. Click **Next**.
+4. **Contact Information:** enter your email address. Click **Next**.
+5. Tick to agree to the user data policy, then click **Create**.
+6. **Test users:** in the left‑hand menu click **Audience**, scroll to **Test users**, and — if you publish 360 photos with a *different* Google account — add that account's email under **+ Add users**. (Skip this if you use a single account.)
+
+> You don't need to add scopes under **Data Access** — the app requests the `streetviewpublish` scope automatically during sign‑in.
+
+### Step 2 — Create your OAuth client
+
+OAuth clients are created from the **Credentials** page.
+
+1. From the Navigation menu, go to **APIs & Services → Credentials**.
 
 ![Capto_Capture 2024-08-02_05-49-05_PM](https://github.com/user-attachments/assets/17ec76eb-8d31-48c3-89f1-8c2957a6461f)
 
-2. Click on "+ CREATE CREDENTIALS" from the top bar and select "OAuth client ID".
+2. Click **+ CREATE CREDENTIALS** at the top and select **OAuth client ID**.
 
 ![Capto_Capture 2024-08-02_05-50-03_PM](https://github.com/user-attachments/assets/fee3a702-4075-4750-8fd3-2ffbef7ff2db)
 
-2. To create OAuth client ID, you need to configure the OAuth consent screen. Click on "CONFIGURE CONSENT SCREEN".
+Now follow **Option A** *or* **Option B** below for the **Application type** (or both — see "Running both at once").
 
-3. On the Consent screen, select "External" and click "Create".
+#### Option A — Desktop client (local‑only, no weekly re‑login)
 
-4. Fill out the necessary details like App name (e.g. StreetViewApp), User support email (your gmail account), Developer contact information (just the mandatory fields). Click "Save and Continue".
+1. For **Application type**, select **Desktop app** and give it a name such as `StreetViewDesktop`.
+2. Click **Create**. Note down the **Client ID** and **Client secret**. **Unlike a Web client, a Desktop client has no "Authorized redirect URIs" field — there is nothing to add in the console.** Google automatically permits loopback addresses (`http://127.0.0.1`). You only tell the *app* where its callback lives, via `REDIRECT_URI` in your `.env`.
+3. In your `.env`, point the app at its local callback and set the client type to `installed` (`REDIRECT_URI` here is the address the app serves the callback on — it is **not** registered in the console for Desktop clients):
 
-5. In the (2)Scopes section, click on "Save and Continue".
+```env
+GOOGLE_CLIENT_ID=your_desktop_client_id
+GOOGLE_CLIENT_SECRET=your_desktop_client_secret
+REDIRECT_URI=http://127.0.0.1:5000/oauth2callback
+OAUTH_CLIENT_TYPE=installed
+```
 
-7. In the (3)Test Users section, if you use another Google account for publishing 360 photos, enter that account's email address by pressing "+ Add Users". Click "Save and Continue" when done.
+> **Note:** A Desktop client only works over `127.0.0.1` / `localhost`, so you must use the app from the same machine it runs on. For LAN access, use Option B.
 
-6. On the Summary page, click "Back to Dashboard".
+#### Option B — Web client (LAN access via `nip.io`, or external HTTPS)
 
-7. Go back to "Credentials", click on "+ CREATE CREDENTIALS", select "OAuth client ID".
+This is the right choice if you host the app on a Docker server and want to reach it from **other devices on your network**.
 
-8. Select "Web application" as the Application type and give it a name such as "StreetViewOAuth"
-
-9. Within "Authorized redirect URIs" click "+ADD URI" and paste in "http://127.0.0.1:5000/oauth2callback" (without the quotes). **Please note**, for Docker installations, use `nip.io` as described below.
+1. For **Application type**, select **Web application** and give it a name such as `StreetViewOAuth`.
+2. Within **Authorized redirect URIs** click **+ ADD URI** and paste in `http://127.0.0.1:5000/oauth2callback`. **Please note**, for Docker installations, use `nip.io` as described below.
 
 Extra ports and private IPs via nip.io can also be added, e.g.
 
 ![Capto_Capture 2024-08-02_05-53-51_PM](https://github.com/user-attachments/assets/bb404dc1-8451-465b-9480-1e3be514ab90)
 
-10. Click "Create"
+3. Click **Create**. Note down the **Client ID** and **Client secret**.
 
-11. Your client ID and client secret will be created and shown to you. Note these down as you will need them for the project. Once done, press Ok.
+**B1 — LAN access over `http` (using `nip.io`):** Register a `nip.io` redirect URI (e.g. `http://192.168.1.50.nip.io:5000/oauth2callback`) as above — see the **[Redirect URIs](#redirect-uris)** section below — so you can open the GUI from any machine on your network. Leave `OAUTH_CLIENT_TYPE` unset (it defaults to `web`) and `TRUST_PROXY` unset.
 
+> **Trade‑off:** because a `nip.io` redirect is plain `http`, Google will **not** let you publish the project to production, so logins still expire after **7 days**. This is unavoidable without HTTPS — it's the price of `http` LAN access. If that's acceptable, you're done; just re‑authenticate when prompted.
+
+**B2 — LAN/internet access over HTTPS (no 7‑day expiry):** If you run the app behind an HTTPS reverse proxy (e.g. `https://streetview.example.com/`), you get both remote access **and** long‑lived logins:
+
+1. Register only the **HTTPS** redirect URI on the Web client (e.g. `https://streetview.example.com/oauth2callback`), then publish the project to production (Step 3) — it will be accepted because the redirect is HTTPS.
+2. Configure the app's environment:
+
+```env
+GOOGLE_CLIENT_ID=your_web_client_id
+GOOGLE_CLIENT_SECRET=your_web_client_secret
+REDIRECT_URI=https://streetview.example.com/oauth2callback
+OAUTH_CLIENT_TYPE=web
+TRUST_PROXY=1
+OAUTHLIB_INSECURE_TRANSPORT=0
+```
+
+3. Ensure your reverse proxy forwards the `X-Forwarded-Proto` and `X-Forwarded-Host` headers (Caddy and Cloudflare Tunnel do this by default; for nginx add the corresponding `proxy_set_header` lines). `TRUST_PROXY=1` tells the app to trust these headers so the OAuth callback is recognised as the external HTTPS address.
+
+### Step 3 — Publish to production (stops the 7‑day login expiry)
+
+Unless you only need the `http`/`nip.io` setup in B1, publish the project so logins stop expiring every 7 days:
+
+1. From the Navigation menu, go to **APIs & Services → OAuth consent screen** (this opens the **Google Auth Platform** page).
+2. In the left‑hand menu, click **Audience**.
+3. Under **Publishing status** (which shows *Testing*), click **PUBLISH APP**, then confirm "Push to production".
+4. Because you're using your own account, you can ignore the "Needs verification" / unverified status — at sign‑in just click **Advanced → Go to (app name)** to continue.
+
+> Publishing applies to the whole project, so it covers every OAuth client you created above.
+
+### Running both at once (advanced)
+
+The two options aren't mutually exclusive. If you run the app in **two places** — for example a local Docker instance you reach at `http://127.0.0.1`, *and* a second instance exposed on an external HTTPS URL via a reverse proxy — you can create **both** a Desktop client and a Web client inside the **same Google Cloud project**:
+
+- The local instance uses the **Desktop** client (`OAUTH_CLIENT_TYPE=installed`).
+- The reverse‑proxied instance uses the **Web** client (`OAUTH_CLIENT_TYPE=web`, `TRUST_PROXY=1`).
+
+Because publishing status applies to the whole project, publishing once (Step 3) gives **both** instances long‑lived logins. Each instance authenticates independently and keeps its own login (`creds.data`), so you log in once per instance.
+
+### Environment variable reference
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OAUTH_CLIENT_TYPE` | `web` | `web` for a Web application client, `installed` for a Desktop client |
+| `TRUST_PROXY` | `0` | Set to `1` only when running behind a trusted HTTPS reverse proxy |
+
+Both are optional — leaving them unset keeps the original behaviour (Web client, no proxy).
 
 Now your Google Cloud Developer Project is set up with an API Key and OAuth 2.0 Client IDs, and you have a billing account for API usage.
 
